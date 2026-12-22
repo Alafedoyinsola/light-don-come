@@ -202,6 +202,8 @@ test("every page action runs through the runtime and changes the page the button
   const rules = await run(r, "get_band_rules", { band: "A" });
   assert.equal(rules.minimumHoursPerDay, 20);
   assert.equal(rules.bandAServiceRules.length, 4);
+  assert.ok(rules.bandAServiceRules.every((r) => r.source.includes("Ikeja Electric") && r.source.includes("Eko Electric")));
+  assert.match(rules.complaintSteps[0].source, /Complaints and redress/);
   const undone = await run(r, "undo_last_change", {});
   assert.equal(undone.undone, "drafted letter");
   assert.equal(document.getElementById("letter-out").hidden, true);

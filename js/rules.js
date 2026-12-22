@@ -198,15 +198,18 @@ export function bandRules(band) {
     band,
     minimumHoursPerDay: BANDS[band],
     allBands: BANDS,
-    bandAServiceRules: band === "A" ? BAND_A_RULES : [],
-    complaintSteps: COMPLAINT_STEPS,
+    // Each rule carries its own source, so a model cannot pair a rule with the wrong one.
+    bandAServiceRules: band === "A" ? BAND_A_RULES.map((rule) => ({ rule, source: BAND_A_SOURCE })) : [],
+    complaintSteps: COMPLAINT_STEPS.map((step, i) => ({ step, source: i === 1 ? SOURCES.forums.title : SOURCES.complaints.title })),
     sources: band === "A" ? [SOURCES.bands, SOURCES.IE, SOURCES.EKEDP] : [SOURCES.bands],
   };
 }
 
 // As written in the May 2026 orders for Ikeja Electric and Eko Electric (sections c to e).
+const BAND_A_SOURCE = `${SOURCES.IE.title}; ${SOURCES.EKEDP.title}`;
+
 export const BAND_A_RULES = [
-  "The company publishes daily on its website, by 10:00 am the next day, the rolling 7-day average daily hours of supply on each Band A feeder.",
+  "Every day, the company publishes on its website, by 10:00 am the next day, the rolling 7-day average daily hours of supply on each Band A feeder.",
   "After 2 consecutive days below the committed level on a Band A feeder, it publishes an explanation by 10:00 am the next day and tells affected customers when service will be restored.",
   "After 7 consecutive days below the committed level, the feeder is automatically downgraded to the recorded level of supply.",
   "Read in the orders for Ikeja Electric and Eko Electric only; other companies' orders may differ.",
