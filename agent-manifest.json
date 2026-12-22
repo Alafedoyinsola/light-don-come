@@ -1,0 +1,88 @@
+{
+  "brand": "Light Don Come Assistant",
+  "networks": [
+    {
+      "name": "light_don_come",
+      "front_man": "light_don_come_assistant",
+      "hocon": "./light_don_come.network.json",
+      "description": "Log when light comes and goes, check your tariff band, plan your backup and get your complaint letter written.",
+      "tags": [
+        "agentified-website",
+        "nigeria",
+        "electricity",
+        "energy",
+        "consumer-rights"
+      ],
+      "sample_queries": [
+        "I'm Band A with Ikeja Electric. Light went at 7:10 this morning and came back at 1:45 pm. Log it.",
+        "Is my band being honoured, and what does the rule say happens after 7 days?",
+        "I have a 24 V 200 Ah lithium battery and want to keep 2 fans, 4 bulbs and the TV on. Will it last a 6-hour outage?",
+        "Write my complaint letter. I'm Ada Obi at 14 Allen Avenue, Ikeja.",
+        "Can you report the outage to my DisCo or tell me when light will come back?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls no other sites. Other sites may run this network with the two shared reads in bridge/bridge-actions.js."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "light_don_come",
+    "front_man": "light_don_come_assistant",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#1f2a44"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "light_don_come",
+        "front_man": "light_don_come_assistant",
+        "aliases": [
+          "light_don_come",
+          "light_don_come_assistant"
+        ],
+        "url": "light_don_come"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_light_state",
+      "get_band_rules",
+      "set_band",
+      "log_light",
+      "remove_log_entry",
+      "set_backup",
+      "estimate_backup",
+      "draft_complaint_letter",
+      "undo_last_change"
+    ]
+  }
+}

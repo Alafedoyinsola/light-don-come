@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Light Don Come: is your electricity band being honoured?</title>
+  <meta name="description" content="Log when light comes and goes, see if your NERC tariff band is being honoured, plan your inverter and generator, and write the complaint to your distribution company.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assistant.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <p class="brand"><span class="bulb" aria-hidden="true"></span> Light Don Come</p>
+      <h1>Is your electricity band being honoured?</h1>
+      <p class="lede">Nigerian customers pay by tariff band, and each band promises a minimum number of hours of light a day. Log when light comes and goes, see how your supply compares, plan your backup, and write the complaint your distribution company has to answer.</p>
+      <p class="private">Your log stays in this browser. Nothing is sent unless you use the assistant, which sends your messages and what it reads from this page to the AI provider you choose.</p>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="band" class="card" aria-labelledby="band-h">
+      <h2 id="band-h">1. Your band</h2>
+      <div class="row">
+        <label>Distribution company
+          <select id="disco"></select>
+        </label>
+        <label>Tariff band
+          <select id="band-select"></select>
+        </label>
+        <p class="minimum" id="minimum"></p>
+      </div>
+      <p class="hint">Your band is on your bill or prepaid vending receipt.</p>
+    </section>
+
+    <section id="log" class="card" aria-labelledby="log-h">
+      <h2 id="log-h">2. Log your light</h2>
+      <p class="now">Light now: <strong id="light-now">not logged yet</strong></p>
+      <div class="big-buttons">
+        <button type="button" class="on" id="came">Light don come</button>
+        <button type="button" class="off" id="went">Light don go</button>
+      </div>
+      <details>
+        <summary>Log an earlier time</summary>
+        <form id="past" class="row">
+          <label>Light
+            <select id="past-state"><option value="on">came</option><option value="off">went</option></select>
+          </label>
+          <label>At (Lagos time)
+            <input type="datetime-local" id="past-at" required>
+          </label>
+          <button type="submit">Add to log</button>
+        </form>
+      </details>
+      <p class="message" id="log-message" role="status" aria-live="polite"></p>
+      <div class="table-wrap">
+        <table id="days">
+          <caption>Hours of light per day (last 14 days)</caption>
+          <thead><tr><th scope="col">Day</th><th scope="col">Hours of light</th><th scope="col">Against your band</th></tr></thead>
+          <tbody id="days-body"></tbody>
+        </table>
+      </div>
+      <div class="summary" id="summary"></div>
+      <ul class="notes" id="notes"></ul>
+      <details>
+        <summary>Log entries</summary>
+        <ul class="entries" id="entries"></ul>
+        <button type="button" class="quiet" id="clear">Clear the whole log</button>
+      </details>
+      <button type="button" class="quiet" id="undo" disabled>Undo last change</button>
+    </section>
+
+    <section id="backup" class="card" aria-labelledby="backup-h">
+      <h2 id="backup-h">3. Will your backup last?</h2>
+      <form id="backup-form">
+        <div class="row">
+          <label>Battery voltage (V) <input type="number" id="batteryVolts" min="1" step="any"></label>
+          <label>Battery capacity (Ah) <input type="number" id="batteryAh" min="1" step="any"></label>
+          <label>Battery type <select id="chemistry"></select></label>
+          <label>Usable share (%) <input type="number" id="usablePercent" min="1" max="100"></label>
+          <label>Inverter efficiency (%) <input type="number" id="inverterEfficiencyPercent" min="1" max="100"></label>
+          <label>Outage length (hours) <input type="number" id="outageHours" min="0" step="any"></label>
+        </div>
+        <fieldset>
+          <legend>What you keep on (typical watts; check each label)</legend>
+          <div class="loads" id="loads"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Generator instead (optional)</legend>
+          <div class="row">
+            <label>Fuel use (litres per hour, from its manual) <input type="number" id="generatorLitresPerHour" min="0" step="any"></label>
+            <label>Petrol price you pay (₦ per litre) <input type="number" id="petrolNairaPerLitre" min="0" step="any"></label>
+          </div>
+        </fieldset>
+      </form>
+      <p class="message" id="backup-message" role="status" aria-live="polite"></p>
+      <div class="result" id="backup-result"></div>
+    </section>
+
+    <section id="letter" class="card" aria-labelledby="letter-h">
+      <h2 id="letter-h">4. Write the complaint</h2>
+      <p>NERC asks customers to complain <strong>in writing</strong> to their company's nearest Customer Care Unit first, and to keep the acknowledgement. This builds that letter from your log. It is not sent anywhere: print it or copy it.</p>
+      <form id="letter-form" class="row">
+        <label>Your name <input id="l-name" autocomplete="name" maxlength="80"></label>
+        <label>Supply address <input id="l-address" autocomplete="street-address" maxlength="200"></label>
+        <label>Account or meter number (optional) <input id="l-account" maxlength="40"></label>
+        <label>Feeder name, if you know it (optional) <input id="l-feeder" maxlength="80"></label>
+        <button type="submit">Write the letter</button>
+      </form>
+      <p class="message" id="letter-message" role="status" aria-live="polite"></p>
+      <div id="letter-out" hidden>
+        <textarea id="letter-text" rows="18" readonly aria-label="Complaint letter"></textarea>
+        <div class="row">
+          <button type="button" id="copy">Copy letter</button>
+          <button type="button" id="print">Print</button>
+        </div>
+        <h3>If it is not resolved</h3>
+        <ol id="steps"></ol>
+      </div>
+    </section>
+
+    <section id="assistant" class="assistant card" aria-labelledby="assistant-heading">
+      <h2 id="assistant-heading">5. Or just ask</h2>
+      <p>Tell the assistant when light comes or goes, ask if your band is honoured, size your backup, or have it write your letter. It uses the same buttons and sums as this page, and you can undo anything it changes.</p>
+      <p class="assistant-note">Your messages and this page's data go to the LLM provider you choose in the settings below. It sends nothing to your distribution company or NERC.</p>
+      <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+      <div id="agent-app">
+        <div data-ns-slot="header"></div>
+        <div class="assistant-panels">
+          <div data-ns-slot="chat"></div>
+          <div data-ns-slot="agents"></div>
+        </div>
+        <div data-ns-slot="settings"></div>
+      </div>
+    </section>
+
+    <section class="card sources" aria-labelledby="src-h">
+      <h2 id="src-h">Where the rules come from</h2>
+      <ul id="sources"></ul>
+      <p class="hint">This site is independent. It is not run by NERC or any distribution company.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Light Don Come. Open source. Built for the Open Agentic Web Challenge.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="site.js"></script>
+</body>
+</html>

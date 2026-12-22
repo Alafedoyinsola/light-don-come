@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "light_don_come",
+      "front_man": "light_don_come_assistant",
+      "aliases": [
+        "light_don_come",
+        "light_don_come_assistant"
+      ],
+      "url": "light_don_come"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

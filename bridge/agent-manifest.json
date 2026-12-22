@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "light_don_come"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}
